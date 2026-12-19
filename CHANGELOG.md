@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.0.1
+
+- The README is the pack's own again (2.0.0 shipped the scaffold's placeholder): logging in first, from nothing to a
+  green run both ways, the steps, the rules of a suite, the test site.
+
 ## 2.0.0
 
 - The first release: steps for signing in and out, the sign-up's refusal, the password recovery mail, the organization
