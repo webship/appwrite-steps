@@ -1,0 +1,8 @@
+# Changelog
+
+## 2.0.0
+
+- The first release: steps for signing in and out, the sign-up's refusal, the password recovery mail, the organization
+  (its projects, its members and their roles, the invitation a developer may not send), a project's sections, a page's
+  list (rows, cells, columns, search, a row's actions), the dialogs that create, update and delete with their fields,
+  a file to upload, the confirmation and the messages, proven on Appwrite 2.8.1 (self-hosted) built in DDEV.
