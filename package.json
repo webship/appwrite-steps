@@ -1,6 +1,6 @@
 {
   "name": "@webship-js/appwrite-steps",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "description": "Cucumber step definitions for open-source back ends of the Appwrite kind (the self-hosted console), a pack for webship-js (Playwright and Cucumber): signing in and its refusals, the sign-up's refusal, the recovery mail, the organization, its projects and members, a project's sections, the rows of a database table, the users of a project's auth, the files of a storage bucket, the dialogs that create, update and delete them with their fields, refusals and messages, and what a member's role may not do. What a scenario makes is removed at its end.",
   "main": "tests/step-definitions/appwrite-helpers.js",
   "files": [
