@@ -21,8 +21,22 @@ const webship = require('webship-js/tests/step-definitions/webship');
 // The scenario that runs now: a failure's whole text is masked.
 let current = null;
 
-// The budgets of the waits (milliseconds): each is a ceiling, not a pause. The step timeout is webship-js's (45 s).
-const WAIT = { element: 10000, request: 20000, page: 30000 };
+// The budgets of the waits (milliseconds): each is a ceiling, not a pause, and each is webship-js's configured length
+// (waitBudget: WEBSHIP_WAIT_<KIND>, then worldParameters.timeouts.<kind> of cucumber.js), read for the scenario that
+// runs now. `element`: something on the page (the step length); `request`: an answer of the site's API, and `page`: a
+// page that loads (the page length); `lookup`: a request a form may not send at all (the lookup length).
+const WAIT = {
+  get lookup() { return webship.waitBudget(current, 'lookup'); },
+  get element() { return webship.waitBudget(current, 'step'); },
+  get request() { return webship.waitBudget(current, 'page'); },
+  get page() { return webship.waitBudget(current, 'page'); },
+};
+
+/** How long a settle waits for the page to go quiet: webship-js's minWaitTime.page of cucumber.js, else the lookup length. */
+function settleLength() {
+  const configured = Number(current && current.minWaitTime && current.minWaitTime.page);
+  return configured > 0 ? configured : WAIT.lookup;
+}
 
 // What a scenario names the things it makes: they are removed at its end.
 const PREFIX = 'Webship test';
@@ -100,15 +114,12 @@ function resolveUser(world, handle) {
   return { email: user.email, password: user.password, name: user.name || handle };
 }
 
-/** Wait until fn() gives a truthy value (polled every 100 ms within the budget); returns the last value. */
+/**
+ * Wait until fn() gives a truthy value within the budget; returns that value, else the last value read. The reading
+ * is webship-js's readUntil (its eventually, bounded by the step's time limit); a read that throws counts as "not yet".
+ */
 async function until(fn, budget = WAIT.element) {
-  const end = Date.now() + budget;
-  let value;
-  for (;;) {
-    try { value = await fn(); } catch (e) { value = undefined; }
-    if (value || Date.now() > end) return value;
-    await new Promise((r) => setTimeout(r, 100));
-  }
+  return webship.readUntil(current, fn, Boolean, budget);
 }
 
 /** A text with its white space folded. */
@@ -154,7 +165,7 @@ async function loading(page) {
 /** Wait until the page has loaded, its requests have come back (webship-js's settle), and the console has drawn. */
 async function settle(page, budget = WAIT.page) {
   await page.waitForLoadState('load', { timeout: budget }).catch(() => {});
-  await webship.smartSettle(page, Math.min(budget, 3000)).catch(() => {});
+  await webship.smartSettle(page, Math.min(budget, settleLength()));
   const drawn = await until(async () => !(await loading(page)), budget);
   if (!drawn) throw failure(page, 'The console kept drawing its first screen.', { hint: 'Open the page in a browser; the site may still be starting, or its scripts failed to load.' });
 }
@@ -271,7 +282,7 @@ async function submitLogin(world, email, password) {
   world.amNotesAt = (await notes(page)).length;
   await form.email.fill(email);
   await form.password.fill(password);
-  await clickAndAwait(page, form.button, 6000, (r) => /\/v1\/account\/sessions/.test(r.url()));
+  await clickAndAwait(page, form.button, WAIT.lookup, (r) => /\/v1\/account\/sessions/.test(r.url()));
   await until(async () => !/\/sign-in/.test(page.url()) || Boolean(await refusal(page, world.amNotesAt)), WAIT.page);
   await settle(page);
 }
@@ -313,7 +324,7 @@ function main(page) {
 
 /** The main heading of the page (its h1), white space folded, or ''. */
 async function pageHeading(page) {
-  return fold(await main(page).getByRole('heading', { level: 1 }).first().innerText({ timeout: 2000 }).catch(() => ''));
+  return fold(await main(page).getByRole('heading', { level: 1 }).first().innerText({ timeout: WAIT.lookup }).catch(() => ''));
 }
 
 /** Wait until the page's main area has drawn its heading; fails when the site asks to sign in instead. */

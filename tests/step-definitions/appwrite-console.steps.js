@@ -37,7 +37,7 @@ async function openLink(world, name, what) {
   const href = await link.getAttribute('href');
   const before = page.url();
   if (href && href.startsWith('/')) {
-    await link.click({ trial: true, timeout: 2000 }).then(() => link.click(), () => h.go(page, h.url(world, href)));
+    await link.click({ trial: true, timeout: h.WAIT.lookup }).then(() => link.click(), () => h.go(page, h.url(world, href)));
   } else {
     await link.click();
   }
