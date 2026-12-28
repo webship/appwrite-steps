@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.0.2 (2026-12-28)
+
+- Smart waits from webship-js in place of a deadline loop and literal timeouts (#6).
+- Needs webship-js ^2.0.25.
+
 ## 2.0.1
 
 - The README is the pack's own again (2.0.0 shipped the scaffold's placeholder): logging in first, from nothing to a
